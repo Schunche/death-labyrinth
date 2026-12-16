@@ -31,6 +31,19 @@ ACHIEVEMENT_NAMES: dict[Achievement, str] = {
     Achievement.EXPLORER: "EXPLORER",
     Achievement.LUCKY: "BORN LUCKY",
 }
+TEST_APP_ID = "480"
+TEST_NAMES: dict[Achievement, str] = {
+    Achievement.START: "ACH_WIN_ONE_GAME",
+    Achievement.FIRST_BLOOD: "ACH_WIN_100_GAMES",
+    Achievement.GOLD: "ACH_TRAVEL_FAR_SINGLE",
+    Achievement.EXPLORER: "ACH_TRAVEL_FAR_ACCUM",
+}
+
+
+def api_name(achievement: Achievement) -> str | None:
+    if os.environ.get(APP_ID_KEY) == TEST_APP_ID:
+        return TEST_NAMES.get(achievement)
+    return achievement.value
 
 
 class UserStats(Protocol):
@@ -114,8 +127,11 @@ class Steam:
         if self.module is None or achievement in self.unlocked:
             return
         self.unlocked.add(achievement)
+        name = api_name(achievement)
+        if name is None:
+            return
         try:
-            store_achievement(self.module, achievement.value)
+            store_achievement(self.module, name)
         except Exception:  # ruff: ignore[catch-exception-or-base-exception]
             return
 

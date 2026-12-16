@@ -3,7 +3,7 @@ from typing import final
 
 from death_labyrinth.achievements import load_achievements, save_achievements
 from death_labyrinth.achievements_scene import AchievementsScene
-from death_labyrinth.audio import Audio
+from death_labyrinth.audio import Audio, Sound
 from death_labyrinth.character import Character, roll_character
 from death_labyrinth.constants import (
     DIE_SIDES,
@@ -27,9 +27,10 @@ from death_labyrinth.settings import (
     save_settings,
 )
 from death_labyrinth.settings_scene import SettingsScene
-from death_labyrinth.steam import Achievement, Steam
+from death_labyrinth.steam import ACHIEVEMENT_NAMES, Achievement, Steam
 from death_labyrinth.story import StoryScene
 from death_labyrinth.text import TextRenderer
+from death_labyrinth.toast import Toast
 from death_labyrinth.vendor.glfw import PRESS, PRESSED_ACTIONS
 from death_labyrinth.window import Window
 lazy from death_labyrinth.character import Fight
@@ -45,6 +46,7 @@ class Game:
         self.achievements: frozenset[Achievement] = load_achievements()
         self.renderer = Renderer()
         self.text = TextRenderer()
+        self.toast = Toast(self.renderer, self.text)
         self.settings = load_settings()
         self.audio = Audio(*self.volumes(self.settings))
         self.started = time.monotonic()
@@ -84,6 +86,8 @@ class Game:
         if achievement not in self.achievements:
             self.achievements |= {achievement}
             save_achievements(self.achievements)
+            self.toast.show(ACHIEVEMENT_NAMES[achievement])
+            self.audio.play(Sound.COIN)
         self.steam.unlock(achievement)
 
     def open_achievements(self) -> None:
@@ -156,6 +160,7 @@ class Game:
         now = time.monotonic() - self.started
         self.renderer.begin_frame(width, height, now)
         self.scene.draw(width, height)
+        self.toast.draw(width)
         self.audio.music(self.scene.track())
         self.renderer.end_frame(
             now,
@@ -181,4 +186,5 @@ class Game:
         finally:
             self.steam.release()
             self.audio.release()
+            self.toast.release()
             self.window.destroy()
