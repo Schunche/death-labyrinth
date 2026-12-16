@@ -1,6 +1,8 @@
 import time
 from typing import final
 
+from death_labyrinth.achievements import load_achievements, save_achievements
+from death_labyrinth.achievements_scene import AchievementsScene
 from death_labyrinth.audio import Audio
 from death_labyrinth.character import Character, roll_character
 from death_labyrinth.constants import (
@@ -40,6 +42,7 @@ class Game:
         self.window = Window(WINDOW_TITLE, WINDOW_WIDTH, WINDOW_HEIGHT)
         self.gamepad = Gamepad()
         self.steam = Steam()
+        self.achievements: frozenset[Achievement] = load_achievements()
         self.renderer = Renderer()
         self.text = TextRenderer()
         self.settings = load_settings()
@@ -48,10 +51,10 @@ class Game:
         self.character: Character = roll_character()
         self.window.set_fullscreen(enabled=self.settings.fullscreen)
         self.window.set_vsync(enabled=self.settings.vsync)
-        self.window.on_key = self.handle_key
-        self.window.on_scroll = self.handle_scroll
-        self.window.on_mouse_move = self.handle_mouse_move
-        self.window.on_click = self.handle_click
+        self.window.on_key = self._handle_key
+        self.window.on_scroll = self._handle_scroll
+        self.window.on_mouse_move = self._handle_mouse_move
+        self.window.on_click = self._handle_click
         self.scene: Scene = MenuScene(self)
 
     def switch(self, scene: Scene) -> None:
@@ -78,7 +81,18 @@ class Game:
         self.switch(StoryScene(self, story, save.page, animate=False))
 
     def achieve(self, achievement: Achievement) -> None:
+        if achievement not in self.achievements:
+            self.achievements |= {achievement}
+            save_achievements(self.achievements)
         self.steam.unlock(achievement)
+
+    def open_achievements(self) -> None:
+        self.switch(AchievementsScene(self))
+
+    def reset_achievements(self) -> None:
+        self.achievements = frozenset()
+        save_achievements(self.achievements)
+        self.steam.reset()
 
     def visit(self, number: int, items: tuple[str, ...]) -> None:
         save_game(Save(number, self.character))
@@ -122,17 +136,17 @@ class Game:
     def quit(self) -> None:
         self.window.close()
 
-    def handle_key(self, key: int, action: int, mods: int) -> None:
+    def _handle_key(self, key: int, action: int, mods: int) -> None:
         if action in PRESSED_ACTIONS:
             self.scene.key(key, mods)
 
-    def handle_scroll(self, _dx: float, dy: float) -> None:
+    def _handle_scroll(self, _dx: float, dy: float) -> None:
         self.scene.scroll(dy)
 
-    def handle_mouse_move(self, x: float, y: float) -> None:
+    def _handle_mouse_move(self, x: float, y: float) -> None:
         self.scene.mouse_move(x, y)
 
-    def handle_click(self, x: float, y: float) -> None:
+    def _handle_click(self, x: float, y: float) -> None:
         self.scene.click(x, y)
 
     def frame(self) -> None:
@@ -149,18 +163,18 @@ class Game:
             mood=self.scene.mood(),
         )
 
-    def poll_gamepad(self) -> None:
+    def _poll_gamepad(self) -> None:
         pad = self.gamepad.poll(time.monotonic())
         for key in pad.keys:
-            self.handle_key(key, PRESS, 0)
+            self._handle_key(key, PRESS, 0)
         if pad.scroll:
-            self.handle_scroll(0.0, pad.scroll)
+            self._handle_scroll(0.0, pad.scroll)
 
     def run(self) -> None:
         try:
             while not self.window.should_close:
                 self.window.poll()
-                self.poll_gamepad()
+                self._poll_gamepad()
                 self.steam.update()
                 self.frame()
                 self.window.swap()

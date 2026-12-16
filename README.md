@@ -69,6 +69,13 @@ harc közben kilépve a harc újrakezdődik. Ha nincs mentés, a menüpont szür
 **NO SAVED GAME** feliratot mutat, és nem választható. Ha meghalsz, a mentés
 törlődik.
 
+## Achievementek
+
+A főmenü **ACHIEVEMENTS** pontja mutatja mind a 8 achievementet: a
+megszerzettek `[X]` jellel és fehéren, a többi szürkén látszik. A **RESET ALL**
+másodszori megnyomásra mindet törli, a Steamen is. A megszerzett achievementek
+a `.local/achievements.json` fájlban vannak, így Steam nélkül is megmaradnak.
+
 ## Beállítások
 
 A főmenü **SETTINGS** pontjában:
@@ -91,7 +98,9 @@ figyelmen kívül hagy. Az alapértékek visszaállításához töröld a fájlt
 
 ## Steam
 
-A Steam-integráció (achievementek) nem kötelező. Bekapcsolása:
+A Steam-integráció (achievementek) nem kötelező. Az indítófájl magától
+bekapcsolja, ha megtalálja a Steamworks SDK-t (a `STEAMWORKS_SDK` változóban
+vagy `steamworks_sdk_*.zip` néven a Letöltések mappában); kézzel:
 
 ```bash
 uv run --extra steam death-labyrinth
@@ -99,11 +108,12 @@ uv run --extra steam death-labyrinth
 
 Ehhez a [steamworks-bindings](https://github.com/Schunche/steamworks-py)
 csomag telepítés közben lefordul, ezért kell hozzá a Steamworks SDK és egy C++
-fordító (részletek a csomag leírásában). Fejlesztés közben a projektmappába
-tegyél egy `steam_appid.txt` fájlt a játék App ID-jával (a git figyelmen kívül
-hagyja). A 480-as (Spacewar) ID-val kipróbálható az indítás, de ott nincsenek
-meg ezek az achievementek. Az extra nélkül, vagy ha nem fut a Steam, a játék
-ugyanúgy működik.
+fordító (részletek a csomag leírásában). A játék App ID-ja a
+`src/death_labyrinth/steam.py` `APP_ID` értéke, jelenleg a 480 (Valve
+Spacewar tesztalkalmazása); ha a Steam saját App ID-t ad át, az az erősebb.
+A 480-nal a Steam kapcsolat működik, de ott nincsenek meg ezek az
+achievementek. Az extra nélkül, vagy ha nem fut a Steam, a játék ugyanúgy
+működik.
 
 Az achievementeket ugyanezekkel az API-nevekkel kell létrehozni a Steamworks
 partneroldalán:

@@ -28,4 +28,11 @@ fi
 if [ ! -d .venv ]; then
     echo "Első indítás: a Python és a csomagok letöltése, ez eltarthat egy percig."
 fi
-exec "$uv" run --no-dev --locked death-labyrinth "$@"
+extras=
+for sdk in "${STEAMWORKS_SDK:-}" "$HOME"/Downloads/steamworks_sdk_*.zip; do
+    if [ -n "$sdk" ] && [ -e "$sdk" ]; then
+        extras="--extra steam"
+        break
+    fi
+done
+exec "$uv" run --no-dev --locked $extras death-labyrinth "$@"

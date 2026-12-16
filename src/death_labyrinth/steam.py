@@ -1,9 +1,12 @@
+import os
 import sys
 from enum import StrEnum
 from importlib import import_module
 from typing import Protocol, cast, final
 
 INIT_OK = 0
+APP_ID = 480
+APP_ID_KEY = "SteamAppId"
 STEAMWORKS = "steamworks"
 
 
@@ -18,12 +21,26 @@ class Achievement(StrEnum):
     LUCKY = "LUCKY"
 
 
+ACHIEVEMENT_NAMES: dict[Achievement, str] = {
+    Achievement.START: "FIRST STEPS",
+    Achievement.FIRST_BLOOD: "FIRST BLOOD",
+    Achievement.FLAWLESS: "FLAWLESS",
+    Achievement.DEATH: "MEMENTO MORI",
+    Achievement.GOLD: "GOLD DIGGER",
+    Achievement.SLASH: "SPORE SLICER",
+    Achievement.EXPLORER: "EXPLORER",
+    Achievement.LUCKY: "BORN LUCKY",
+}
+
+
 class UserStats(Protocol):
     def GetAchievement(self, name: str, /) -> tuple[bool, bool]: ...  # ruff: ignore[non-lowercase-function-name]
 
     def SetAchievement(self, name: str, /) -> bool: ...  # ruff: ignore[non-lowercase-function-name]
 
     def StoreStats(self) -> bool: ...  # ruff: ignore[non-lowercase-function-name]
+
+    def ResetAllStats(self, achievements: bool, /) -> bool: ...  # ruff: ignore[non-lowercase-function-name, boolean-annotated-positional-parameter]
 
 
 class Steamworks(Protocol):
@@ -48,6 +65,8 @@ def load_steamworks() -> Steamworks | None:
 
 
 def init_steamworks(module: Steamworks) -> bool:
+    if os.environ.get(APP_ID_KEY, "0") == "0":
+        os.environ[APP_ID_KEY] = str(APP_ID)
     try:
         result, error = module.SteamAPI_InitEx()
     except Exception as exc:  # ruff: ignore[catch-exception-or-base-exception]
@@ -107,5 +126,17 @@ class Steam:
         self.module = None
         try:
             module.SteamAPI_Shutdown()
+        except Exception:  # ruff: ignore[catch-exception-or-base-exception]
+            return
+
+    def reset(self) -> None:
+        self.unlocked.clear()
+        if self.module is None:
+            return
+        try:
+            stats = self.module.SteamUserStats()
+            if stats is not None:
+                _ = stats.ResetAllStats(True)  # ruff: ignore[boolean-positional-value-in-call]
+                _ = stats.StoreStats()
         except Exception:  # ruff: ignore[catch-exception-or-base-exception]
             return

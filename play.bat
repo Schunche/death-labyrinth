@@ -17,7 +17,10 @@ if not exist "%UV%" goto failed
 
 :run
 if not exist ".venv" echo Első indítás: a Python és a csomagok letöltése, ez eltarthat egy percig.
-"%UV%" run --no-dev --locked death-labyrinth %*
+set "EXTRAS="
+if defined STEAMWORKS_SDK if exist "%STEAMWORKS_SDK%" set "EXTRAS=--extra steam"
+if exist "%USERPROFILE%\Downloads\steamworks_sdk_*.zip" set "EXTRAS=--extra steam"
+"%UV%" run --no-dev --locked %EXTRAS% death-labyrinth %*
 if errorlevel 1 goto failed
 exit /b 0
 

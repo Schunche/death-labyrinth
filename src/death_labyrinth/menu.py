@@ -23,6 +23,7 @@ LAYOUT = MenuLayout(
 START = "START"
 LOAD_GAME = "LOAD GAME"
 NO_SAVE = "NO SAVED GAME"
+ACHIEVEMENTS = "ACHIEVEMENTS"
 SETTINGS = "SETTINGS"
 QUIT = "QUIT"
 
@@ -36,7 +37,9 @@ class MenuScene(ArtMenuScene):
     @override
     def items(self) -> list[Item]:
         load = Item(LOAD_GAME) if self.saved else Item(NO_SAVE, enabled=False)
-        return [Item(START), load, Item(SETTINGS), Item(QUIT)]
+        return [
+            Item(START), load, Item(ACHIEVEMENTS), Item(SETTINGS), Item(QUIT),
+        ]
 
     @override
     def activate(self) -> None:
@@ -47,6 +50,8 @@ class MenuScene(ArtMenuScene):
             self.game.start_story()
         elif item.label == LOAD_GAME:
             self.game.continue_story()
+        elif item.label == ACHIEVEMENTS:
+            self.game.open_achievements()
         elif item.label == SETTINGS:
             self.game.open_settings()
         elif item.label == QUIT:
