@@ -1,8 +1,9 @@
 from abc import ABC, abstractmethod
 from typing import Protocol
 
-from death_labyrinth.renderer import Renderer
-from death_labyrinth.text import TextRenderer
+lazy from death_labyrinth.renderer import Renderer
+lazy from death_labyrinth.settings import Settings
+lazy from death_labyrinth.text import TextRenderer
 
 
 class SceneHost(Protocol):
@@ -12,7 +13,14 @@ class SceneHost(Protocol):
     @property
     def text(self) -> TextRenderer: ...
 
+    @property
+    def settings(self) -> Settings: ...
+
     def open_menu(self) -> None: ...
+
+    def open_settings(self) -> None: ...
+
+    def update_settings(self, settings: Settings) -> None: ...
 
     def start_story(self, page: int | None = None) -> None: ...
 
@@ -21,6 +29,7 @@ class SceneHost(Protocol):
 
 class Scene(ABC):
     def __init__(self, game: SceneHost) -> None:
+        super().__init__()
         self.game: SceneHost = game
         self.renderer: Renderer = game.renderer
         self.text: TextRenderer = game.text

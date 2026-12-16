@@ -1,0 +1,46 @@
+Halállabirintus (death-labyrinth)
+Copyright 2026 Schunche
+
+The source code in this repository is licensed under the Apache License,
+Version 2.0. See LICENSE for the full text.
+
+This repository also contains third-party material that is not covered by
+LICENSE, or that is covered by its own license as described below.
+
+
+Third-party fonts
+-----------------
+
+Special Elite
+  assets/fonts/Special_Elite/SpecialElite-Regular.ttf
+  Designed by Astigmatic (Brian J. Bonislawsky).
+  Licensed under the Apache License, Version 2.0.
+  See assets/fonts/Special_Elite/LICENSE.txt.
+
+PxPlus ToshibaTxL1 8x16
+  assets/fonts/PxPlus_ToshibaTxL1/PxPlus_ToshibaTxL1_8x16.ttf
+  From The Ultimate Oldschool PC Font Pack v2.2 by VileR
+  https://int10h.org/oldschool-pc-fonts/
+  (c) 2016-2020 VileR
+  Licensed under the Creative Commons Attribution-ShareAlike 4.0
+  International License. The font file is included unmodified.
+  See assets/fonts/PxPlus_ToshibaTxL1/ATTRIBUTION.txt and LICENSE.txt.
+
+
+Story text and illustrations
+----------------------------
+
+  assets/story.json
+  assets/media/images/
+
+The story text was transcribed from a sheet of paper whose source could not
+be identified. It appears to derive from the gamebook "Deathtrap Dungeon" by
+Ian Livingstone, published in Hungarian as "Halállabirintus". The origin of
+the illustrations is likewise unknown.
+
+All rights in this material belong to their respective holders. It is not
+licensed under the Apache License, Version 2.0 or any other license by the
+authors of this repository.
+
+If you hold rights to any of this material and want it credited differently
+or removed, please open an issue in this repository.

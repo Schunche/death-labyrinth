@@ -3,26 +3,39 @@ from typing import final
 
 _ = os.environ.setdefault("PYGAME_HIDE_SUPPORT_PROMPT", "1")
 
-import glfw
-
-from death_labyrinth.menu import MenuScene
-from death_labyrinth.renderer import Renderer
-from death_labyrinth.scene import Scene
-from death_labyrinth.story import StoryScene
-from death_labyrinth.text import TextRenderer
-from death_labyrinth.window import Window
+from death_labyrinth.constants import (  # ruff: ignore[module-import-not-at-top-of-file]
+    WINDOW_HEIGHT,
+    WINDOW_TITLE,
+    WINDOW_WIDTH,
+)
+from death_labyrinth.menu import MenuScene  # ruff: ignore[module-import-not-at-top-of-file]
+from death_labyrinth.renderer import Renderer  # ruff: ignore[module-import-not-at-top-of-file]
+from death_labyrinth.settings import (  # ruff: ignore[module-import-not-at-top-of-file]
+    Settings,
+    load_settings,
+    save_settings,
+)
+from death_labyrinth.settings_scene import SettingsScene  # ruff: ignore[module-import-not-at-top-of-file]
+from death_labyrinth.story import StoryScene  # ruff: ignore[module-import-not-at-top-of-file]
+from death_labyrinth.text import TextRenderer  # ruff: ignore[module-import-not-at-top-of-file]
+from death_labyrinth.vendor.glfw import PRESSED_ACTIONS  # ruff: ignore[module-import-not-at-top-of-file]
+from death_labyrinth.window import Window  # ruff: ignore[module-import-not-at-top-of-file]
+lazy from death_labyrinth.scene import Scene  # ruff: ignore[module-import-not-at-top-of-file]
 
 
 @final
 class Game:
     def __init__(self) -> None:
-        self.window = Window("Halállabirintus")
+        self.window = Window(WINDOW_TITLE, WINDOW_WIDTH, WINDOW_HEIGHT)
         self.renderer = Renderer()
         self.text = TextRenderer()
+        self.settings = load_settings()
+        self.window.set_fullscreen(enabled=self.settings.fullscreen)
+        self.window.set_vsync(enabled=self.settings.vsync)
         self.window.on_key = self.handle_key
-        self.window.on_scroll = lambda _dx, dy: self.scene.scroll(dy)
-        self.window.on_mouse_move = lambda x, y: self.scene.mouse_move(x, y)
-        self.window.on_click = lambda x, y: self.scene.click(x, y)
+        self.window.on_scroll = self.handle_scroll
+        self.window.on_mouse_move = self.handle_mouse_move
+        self.window.on_click = self.handle_click
         self.scene: Scene = MenuScene(self)
 
     def switch(self, scene: Scene) -> None:
@@ -35,12 +48,32 @@ class Game:
     def start_story(self, page: int | None = None) -> None:
         self.switch(StoryScene(self, page))
 
+    def open_settings(self) -> None:
+        self.switch(SettingsScene(self))
+
+    def update_settings(self, settings: Settings) -> None:
+        previous, self.settings = self.settings, settings
+        save_settings(settings)
+        if settings.fullscreen != previous.fullscreen:
+            self.window.set_fullscreen(enabled=settings.fullscreen)
+        if settings.vsync != previous.vsync:
+            self.window.set_vsync(enabled=settings.vsync)
+
     def quit(self) -> None:
         self.window.close()
 
     def handle_key(self, key: int, action: int, mods: int) -> None:
-        if action in (glfw.PRESS, glfw.REPEAT):
+        if action in PRESSED_ACTIONS:
             self.scene.key(key, mods)
+
+    def handle_scroll(self, _dx: float, dy: float) -> None:
+        self.scene.scroll(dy)
+
+    def handle_mouse_move(self, x: float, y: float) -> None:
+        self.scene.mouse_move(x, y)
+
+    def handle_click(self, x: float, y: float) -> None:
+        self.scene.click(x, y)
 
     def frame(self) -> None:
         width, height = self.window.size

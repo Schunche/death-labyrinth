@@ -11,8 +11,8 @@
       "text": "Miután öt percet haladtál lassan az alagútban, egy kőasztalhoz érsz, amely a bal oldali fal mellett áll. Hat doboz van rajta, egyikükre a te neved festették.",
       "image": "1. oldal.png",
       "choices": [
-        { "label": "Ha ki akarod nyitni a dobozt", "goto": 270 },
-        { "label": "Ha inkább tovább haladsz észak felé", "goto": 66 }
+        { "label": "Ki akarod nyitni a dobozt", "goto": 270 },
+        { "label": "Inkább tovább haladsz észak felé", "goto": 66 }
       ]
     },
     "270": {

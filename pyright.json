@@ -1,0 +1,22 @@
+{
+  "include": [
+    "src",
+    "tests"
+  ],
+  "pythonVersion": "3.15",
+  "typeCheckingMode": "strict",
+  "deprecateTypingAliases": true,
+  "enableReachabilityAnalysis": true,
+  "enableTypeIgnoreComments": false,
+  "reportCallInDefaultInitializer": "error",
+  "reportDeprecated": "error",
+  "reportImplicitOverride": "error",
+  "reportImplicitStringConcatenation": "error",
+  "reportImportCycles": "error",
+  "reportMissingModuleSource": "error",
+  "reportMissingSuperCall": "error",
+  "reportPropertyTypeMismatch": "error",
+  "reportUninitializedInstanceVariable": "error",
+  "reportUnnecessaryTypeIgnoreComment": "error",
+  "reportUnusedCallResult": "error"
+}

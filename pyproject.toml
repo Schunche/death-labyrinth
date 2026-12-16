@@ -1,7 +1,7 @@
 [project]
 name = "death-labyrinth"
 version = "0.1.0"
-description = "Add your description here"
+description = "A Hungarian-language choose-your-path text adventure for the desktop"
 readme = "README.md"
 authors = [
     { name = "Schunche", email = "93077892+Schunche@users.noreply.github.com" }
@@ -13,11 +13,14 @@ dependencies = [
     "pygame-ce>=2.5.8",
 ]
 
-[project.optional-dependencies]
+[dependency-groups]
 dev = [
     "basedpyright>=1.40.2",
     "mypy>=2.4.1",
     "pyright>=1.1.414",
+    "pytest>=9.2.0",
+    "ruff>=0.17.7",
+    "ty>=1.4.0",
 ]
 
 [project.scripts]
@@ -28,7 +31,63 @@ requires = ["uv_build>=0.13.15,<0.14.0"]
 build-backend = "uv_build"
 
 [tool.basedpyright]
-include = ["src"]
+include = ["src", "tests"]
 pythonVersion = "3.15"
 typeCheckingMode = "all"
 failOnWarnings = true
+deprecateTypingAliases = true
+enableReachabilityAnalysis = true
+enableTypeIgnoreComments = false
+
+[tool.mypy]
+files = ["src", "tests"]
+python_version = "3.15"
+strict = true
+disallow_any_decorated = true
+disallow_any_explicit = true
+disallow_any_expr = true
+disallow_any_unimported = true
+strict_equality_for_none = true
+warn_unreachable = true
+enable_error_code = [
+    "deprecated",
+    "exhaustive-match",
+    "explicit-override",
+    "ignore-without-code",
+    "mutable-override",
+    "possibly-undefined",
+    "redundant-expr",
+    "redundant-self",
+    "truthy-bool",
+    "truthy-iterable",
+    "unimported-reveal",
+    "unused-awaitable",
+    "unused-ignore",
+]
+
+[tool.ty.environment]
+python-version = "3.15"
+
+[tool.ty.src]
+include = ["src", "tests"]
+
+[tool.ty.rules]
+all = "error"
+
+[tool.ty.terminal]
+error-on-warning = true
+
+[tool.ruff]
+target-version = "py315"
+line-length = 79
+
+[tool.ruff.lint]
+preview = true
+select = ["ALL"]
+ignore = ["D", "missing-copyright-notice"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["assert", "magic-value-comparison"]
+
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"

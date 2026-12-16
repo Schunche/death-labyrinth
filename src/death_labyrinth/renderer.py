@@ -4,7 +4,8 @@ from typing import final
 import moderngl
 import pygame
 
-Color = tuple[float, float, float, float]
+lazy from death_labyrinth.constants import Color
+lazy from death_labyrinth.layout import Rect
 
 VERTEX_SHADER = """
 #version 330
@@ -39,18 +40,21 @@ class Renderer:
         self.ctx.enable(moderngl.BLEND)
         self.ctx.blend_func = moderngl.SRC_ALPHA, moderngl.ONE_MINUS_SRC_ALPHA
         self.program = self.ctx.program(
-            vertex_shader=VERTEX_SHADER, fragment_shader=FRAGMENT_SHADER
+            vertex_shader=VERTEX_SHADER, fragment_shader=FRAGMENT_SHADER,
         )
         quad = array("f", [0, 0, 1, 0, 0, 1, 1, 1])
         self.vbo = self.ctx.buffer(quad.tobytes())
-        self.vao = self.ctx.simple_vertex_array(self.program, self.vbo, "in_pos")
+        self.vao = self.ctx.simple_vertex_array(
+            self.program, self.vbo, "in_pos",
+        )
         self.white = self.ctx.texture((1, 1), 4, b"\xff\xff\xff\xff")
         self.viewport = (1, 1)
 
     def uniform(self, name: str) -> moderngl.Uniform:
         member = self.program[name]
         if not isinstance(member, moderngl.Uniform):
-            raise TypeError(f"{name} is not a uniform")
+            msg = f"{name} is not a uniform"
+            raise TypeError(msg)
         return member
 
     def set_viewport(self, width: int, height: int) -> None:
@@ -72,25 +76,22 @@ class Renderer:
     def draw_texture(
         self,
         texture: moderngl.Texture,
-        x: float,
-        y: float,
-        w: float,
-        h: float,
+        rect: Rect,
         tint: Color = (1.0, 1.0, 1.0, 1.0),
     ) -> None:
         texture.use(0)
         self.uniform("u_texture").value = 0
-        self.uniform("u_rect").value = (x, y, w, h)
+        self.uniform("u_rect").value = rect
         self.uniform("u_tint").value = tint
         self.vao.render(moderngl.TRIANGLE_STRIP)
 
-    def draw_rect(self, color: Color, x: float, y: float, w: float, h: float) -> None:
-        self.draw_texture(self.white, x, y, w, h, color)
+    def draw_rect(self, color: Color, rect: Rect) -> None:
+        self.draw_texture(self.white, rect, color)
 
     def texture_from_surface(
-        self, surface: pygame.Surface, nearest: bool = False
+        self, surface: pygame.Surface, *, nearest: bool = False,
     ) -> moderngl.Texture:
-        data = pygame.image.tobytes(surface, "RGBA", True)
+        data = pygame.image.tobytes(surface, "RGBA", flipped=True)
         texture = self.ctx.texture(surface.get_size(), 4, data)
         texture.repeat_x = False
         texture.repeat_y = False

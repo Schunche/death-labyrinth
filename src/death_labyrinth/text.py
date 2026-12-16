@@ -1,12 +1,10 @@
-import re
-from pathlib import Path
 from typing import final
+lazy from pathlib import Path
 
 import pygame
 
 from death_labyrinth.paths import FONT_PATH, PIXEL_FONT_PATH
-
-RGB = tuple[int, int, int]
+lazy from death_labyrinth.constants import RGB
 
 
 @final
@@ -24,11 +22,16 @@ class TextRenderer:
 
     @staticmethod
     def paragraphs(text: str) -> list[str]:
-        blocks = re.split(r"\n\s*\n", text.strip())
-        return [" ".join(block.split()) for block in blocks if block.strip()]
+        blocks: list[list[str]] = [[]]
+        for line in text.splitlines():
+            if line.strip():
+                blocks[-1].append(line)
+            elif blocks[-1]:
+                blocks.append([])
+        return [" ".join(" ".join(block).split()) for block in blocks if block]
 
     def render_block(
-        self, text: str, width: int, size: int, color: RGB
+        self, text: str, width: int, size: int, color: RGB,
     ) -> pygame.Surface:
         key = (text, width, size, color)
         cached = self._cache.get(key)
@@ -38,10 +41,11 @@ class TextRenderer:
         font = self.font(size)
         spacing = font.get_linesize() // 2
         rendered = [
-            font.render(p, True, color, wraplength=width) for p in self.paragraphs(text)
+            font.render(p, antialias=True, color=color, wraplength=width)
+            for p in self.paragraphs(text)
         ]
         height = sum(s.get_height() for s in rendered) + spacing * max(
-            len(rendered) - 1, 0
+            len(rendered) - 1, 0,
         )
         surface = pygame.Surface((width, max(height, 1)), pygame.SRCALPHA)
         y = 0
@@ -68,10 +72,14 @@ class TextRenderer:
         pixel_scale: int = 1,
     ) -> pygame.Surface:
         font = self.font(size, PIXEL_FONT_PATH)
-        glyphs = self._pixels(font.render(text, False, color), pixel_scale)
+        glyphs = self._pixels(
+            font.render(text, antialias=False, color=color), pixel_scale,
+        )
         if outline is None:
             return glyphs.subsurface(glyphs.get_bounding_rect()).copy()
-        shadow = self._pixels(font.render(text, False, outline), pixel_scale)
+        shadow = self._pixels(
+            font.render(text, antialias=False, color=outline), pixel_scale,
+        )
         w, h = glyphs.get_size()
         surface = pygame.Surface((w + 2, h + 2), pygame.SRCALPHA)
         for dx in (0, 1, 2):
