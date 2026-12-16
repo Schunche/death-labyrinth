@@ -11,6 +11,7 @@ IMAGE = "56.png"
 def page(goto: object = 1, **extra: object) -> dict[str, object]:
     return {
         "text": "Szöveg",
+        "image": IMAGE,
         "choices": [{"label": "Tovább", "goto": goto}],
         **extra,
     }
@@ -19,7 +20,7 @@ def page(goto: object = 1, **extra: object) -> dict[str, object]:
 def story(**overrides: object) -> dict[str, object]:
     data: dict[str, object] = {
         "start": 0,
-        "pages": {"0": page(1), "1": page("menu", image=IMAGE)},
+        "pages": {"0": page(1), "1": page("menu")},
     }
     data.update(overrides)
     return data
@@ -35,12 +36,9 @@ def test_valid_story(tmp_path: Path) -> None:
     loaded = load_story(write(tmp_path, story()))
     assert loaded.start == 0
     assert sorted(loaded.pages) == [0, 1]
-    assert loaded.pages[0].image is None
     assert loaded.pages[0].choices[0].target == 1
     assert loaded.pages[1].choices[0].target is None
-    image = loaded.pages[1].image
-    assert image is not None
-    assert image.name == IMAGE
+    assert loaded.pages[1].image.name == IMAGE
 
 
 def test_real_story_loads() -> None:
@@ -64,11 +62,11 @@ def test_broken_json(tmp_path: Path) -> None:
         (story(pages={"0": page(goto=True)}), "expected a page number"),
         (story(pages={"0": page(goto="1")}), "expected a page number"),
         (
-            story(pages={"0": {"text": "Szöveg", "choices": []}}),
+            story(pages={"0": page(choices=[])}),
             "expected a non-empty list",
         ),
         (
-            story(pages={"0": {"text": "", "choices": []}}),
+            story(pages={"0": page(text="", choices=[])}),
             "expected a non-empty string",
         ),
         (
@@ -79,7 +77,7 @@ def test_broken_json(tmp_path: Path) -> None:
         (story(start=5, pages={"0": page(0)}), "page 5 is not defined"),
         (story(pages={"zero": page(0)}), "'zero' is not a page number"),
         (
-            story(pages={"0": {"text": "Szöveg", "choices": [{"goto": 0}]}}),
+            story(pages={"0": page(choices=[{"goto": 0}])}),
             "missing label",
         ),
     ],

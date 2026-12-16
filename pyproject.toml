@@ -13,6 +13,9 @@ dependencies = [
     "pygame-ce>=2.5.8",
 ]
 
+[project.optional-dependencies]
+steam = ["steamworks-bindings>=0.1.0"]
+
 [dependency-groups]
 dev = [
     "basedpyright>=1.40.2",
@@ -25,6 +28,9 @@ dev = [
 
 [project.scripts]
 death-labyrinth = "death_labyrinth.__main__:main"
+
+[tool.uv]
+constraint-dependencies = ["glcontext<3.2"]
 
 [build-system]
 requires = ["uv_build>=0.13.15,<0.14.0"]

@@ -2,31 +2,33 @@
 
 Magyar nyelvű, lapozós kalandjáték asztali gépre. Minden oldalon egy
 illusztráció, a történet szövege és számozott választási lehetőségek vannak,
-amelyek más oldalakra vezetnek. A megjelenítés OpenGL-lel történik a
-[moderngl](https://github.com/moderngl/moderngl) és a
-[GLFW](https://www.glfw.org/) segítségével; a képeket és a szöveget a
-[pygame-ce](https://pyga.me/) rajzolja.
+amelyek más oldalakra vezetnek.
 
 ## Követelmények
 
-- Python 3.15 (a `.python-version` fájlban rögzítve)
-- [uv](https://docs.astral.sh/uv/)
+- 64 bites Linux vagy Windows
 - OpenGL 3.3 core profile-t támogató videokártya-meghajtó
+- internetkapcsolat az első indításkor
+
+A Python 3.15-öt (a `.python-version` fájlban rögzítve) és az
+[uv](https://docs.astral.sh/uv/)-t az indítófájl tölti le. A `glcontext` a 3.2
+alatti változatra van rögzítve, mert a 3.2.0-hoz nincs Python 3.15-ös kerék;
+így semmit nem kell forrásból fordítani.
 
 ## Futtatás
 
-```bash
-uv run death-labyrinth
-```
-
-vagy
+A legegyszerűbb az indítófájl: Linuxon a `play.sh`, Windowson a `play.bat`
+(dupla kattintással is indítható).
 
 ```bash
-uv run python -m death_labyrinth
+./play.sh
 ```
 
-Az első futtatáskor az uv létrehozza a virtuális környezetet és telepíti a
-függőségeket.
+Ha nincs telepítve az uv, az indítófájl a hivatalos telepítővel letölti a
+projekt `.local/uv` mappájába, a shell beállításaid módosítása nélkül. Ezután
+az uv letölti a Python 3.15-öt és a játék csomagjait (a fejlesztői eszközök
+nélkül, az `uv.lock` szerinti változatokat), majd elindul a játék. Az első
+indítás egy-két percig tart. Linuxon a letöltéshez `curl` vagy `wget` kell.
 
 ## Irányítás
 
@@ -42,7 +44,30 @@ függőségeket.
 | Vissza a menübe             | <kbd>Esc</kbd> a történetben vagy a beállításokban |
 | Kilépés                     | <kbd>Esc</kbd> a menüben, vagy **QUIT**       |
 
-A billentyűkiosztás a `src/death_labyrinth/vendor/glfw.py` fájlban van.
+Kontrollerrel (Xbox, PlayStation, Steam Controller stb.):
+
+| Művelet                 | Kontroller                                  |
+| ----------------------- | ------------------------------------------- |
+| Kijelölés mozgatása     | D-pad vagy bal kar                          |
+| Beállítás módosítása    | D-pad vagy bal kar balra / jobbra           |
+| Kiválasztás             | **A** vagy **Start**                        |
+| Vissza                  | **B** vagy **Back**                         |
+| A szöveg görgetése      | Jobb kar                                    |
+
+A Steam Controller akkor működik kontrollerként, ha fut a Steam (a játékot
+érdemes nem Steames játékként felvenni és onnan indítani); Steam nélkül
+billentyűzetként és egérként működik.
+
+A billentyűkiosztás a `src/death_labyrinth/vendor/glfw.py`, a kontrolleré a
+`src/death_labyrinth/gamepad.py` fájlban van.
+
+## Mentés
+
+A játék minden lapozáskor automatikusan ment a `.local/save.json` fájlba. Ha
+kilépsz, a főmenü **LOAD GAME** pontjával ott folytathatod, ahol abbahagytad;
+harc közben kilépve a harc újrakezdődik. Ha nincs mentés, a menüpont szürkén
+**NO SAVED GAME** feliratot mutat, és nem választható. Ha meghalsz, a mentés
+törlődik.
 
 ## Beállítások
 
@@ -50,18 +75,49 @@ A főmenü **SETTINGS** pontjában:
 
 - **Téma**: Dungeon, Parchment, Night vagy Blood színek a történet képernyőjén.
 - **Nagy kontraszt**: fekete háttér, fehér szöveg és sárga kijelölés a
-  történetben és a menükben.
+  történetben és a menükben, a képernyőeffektek nélkül.
 - **Teljes képernyő**: az elsődleges monitoron.
 - **Szövegméret**: kicsi, közepes vagy nagy történetszöveg.
 - **VSync**.
 - **Szövegsebesség**: azonnali, gyors vagy lassú. Gyors és lassú módban az
   oldal szövege szavanként jelenik meg, a választások pedig csak a teljes
   szöveg után.
+- **Zene** és **Hangok**: a zene és a hangeffektek hangereje.
 
 Egy értéket a <kbd>←</kbd> <kbd>→</kbd>, <kbd>A</kbd> <kbd>D</kbd>,
 <kbd>Enter</kbd> gombbal vagy kattintással lehet módosítani. Minden változás
 azonnal mentődik a projektmappa `.local/settings.json` fájljába, amelyet a git
 figyelmen kívül hagy. Az alapértékek visszaállításához töröld a fájlt.
+
+## Steam
+
+A Steam-integráció (achievementek) nem kötelező. Bekapcsolása:
+
+```bash
+uv run --extra steam death-labyrinth
+```
+
+Ehhez a [steamworks-bindings](https://github.com/Schunche/steamworks-py)
+csomag telepítés közben lefordul, ezért kell hozzá a Steamworks SDK és egy C++
+fordító (részletek a csomag leírásában). Fejlesztés közben a projektmappába
+tegyél egy `steam_appid.txt` fájlt a játék App ID-jával (a git figyelmen kívül
+hagyja). A 480-as (Spacewar) ID-val kipróbálható az indítás, de ott nincsenek
+meg ezek az achievementek. Az extra nélkül, vagy ha nem fut a Steam, a játék
+ugyanúgy működik.
+
+Az achievementeket ugyanezekkel az API-nevekkel kell létrehozni a Steamworks
+partneroldalán:
+
+| API-név       | Feltétel                                            |
+| ------------- | --------------------------------------------------- |
+| `START`       | Új játék indítása                                   |
+| `FIRST_BLOOD` | Egy harc megnyerése                                 |
+| `FLAWLESS`    | Egy harc megnyerése ÉLETERŐ-veszteség nélkül        |
+| `DEATH`       | Halál harcban                                       |
+| `GOLD`        | Az Aranypénz felvétele                              |
+| `SLASH`       | A spórás lény elvágása karddal az 56. oldalon       |
+| `EXPLORER`    | 25 különböző oldal meglátogatása                    |
+| `LUCKY`       | A legnagyobb SZERENCSE (12) kidobása                |
 
 ## A történet formátuma
 
@@ -70,12 +126,15 @@ Az egész történet egyetlen fájl, az `assets/story.json`:
 ```json
 {
   "start": 0,
+  "items": ["Kard"],
   "pages": {
     "0": {
       "text": "Az oldal szövege…",
       "image": "0.png",
+      "enemy": { "name": "Barlangi Ember", "skill": 7, "stamina": 7 },
       "choices": [
         { "label": "Tovább", "goto": 1 },
+        { "label": "Ketté akarod vágni", "goto": 215, "action": "slash" },
         { "label": "Vissza a menübe", "goto": "menu" }
       ]
     }
@@ -85,97 +144,21 @@ Az egész történet egyetlen fájl, az `assets/story.json`:
 
 - A `start` az az oldal, amelyen a történet kezdődik.
 - Az oldalak kulcsai szövegként megadott oldalszámok.
-- Az `image` nem kötelező; egy fájlt nevez meg az `assets/media/images/`
-  mappában.
+- Az `image` kötelező: egy fájl az `assets/media/images/` mappában.
+- Az `items` nem kötelező: a gyökérben a kezdő tárgyak, egy oldalon az ott
+  felvett tárgyak listája. Egy oldal tárgyait csak az első látogatáskor kapod
+  meg.
+- Az `enemy` nem kötelező: az oldalon felbukkanó ellenfél neve, ÜGYESSÉG
+  (`skill`) és ÉLETERŐ (`stamina`) pontjai, pozitív egész számokként.
 - Minden oldalnak legalább egy választása van. A `goto` egy másik oldal száma
   vagy `"menu"`.
+- A választás `action` mezője nem kötelező. A `"slash"` értéknél lapozás előtt
+  a kezed kardot ránt, és kettévágja a képen látható dolgot.
 
 A `src/death_labyrinth/page.py` `load_story` függvénye ellenőrzi a fájlt, amikor
 a menüből elindul egy történet: az ismeretlen kulcsokat, a hiányzó képeket és a
 nem létező oldalakra mutató hivatkozásokat `StoryError` jelzi, amely megnevezi a
 hibás bejegyzést.
-
-## A projekt felépítése
-
-```
-assets/
-  fonts/            betűtípusok, mindegyik a saját licencével
-  media/images/     menükép és oldalillusztrációk
-  story.json        a történet
-src/death_labyrinth/
-  __main__.py       belépési pont (death-labyrinth parancs,
-                    python -m death_labyrinth)
-  game.py           játékciklus, bemenetkezelés, jelenetváltás
-  window.py         GLFW ablak és bemeneti visszahívások
-  renderer.py       OpenGL textúrázott négyszög-renderelő
-  text.py           betűtípusok, szöveg- és feliratrajzolás
-  layout.py         területre illesztő méretezés
-  scene.py          a Scene alaposztály és a jelenetek felülete
-  art_menu.py       a menükép fölé rajzolt menük közös kódja
-  menu.py           főmenü
-  settings_scene.py beállítások képernyő
-  settings.py       beállítások modellje, betöltése és mentése
-  themes.py         színpaletták témánként és nagy kontraszthoz
-  story.py          a történet oldalai és választásai
-  page.py           a story.json betöltése és ellenőrzése
-  paths.py          fájlútvonalak
-  constants.py      ablak-, elrendezés- és színbeállítások
-  vendor/glfw.py    billentyűkiosztás
-tests/              pytest tesztek a történetbetöltőhöz, a szöveghez és a
-                    beállításokhoz
-```
-
-## Fejlesztés
-
-A fejlesztői eszközök telepítése:
-
-```bash
-uv sync
-```
-
-A fejlesztői eszközök a `dev` függőségcsoportban vannak, ezt az uv
-alapértelmezésként telepíti.
-
-A kódot öt eszköz ellenőrzi a legszigorúbb beállításokkal. A beállításaik a
-`pyproject.toml` fájlban vannak, kivéve a pyrightot, amely a `pyright.json`
-fájlt olvassa, mert a basedpyright nem fogad el olyan `pyproject.toml`-t,
-amelyben mindkettőnek van beállítása. Az `Any` sehol sem megengedett, és csak
-abszolút importok használhatók.
-
-```bash
-uv run basedpyright
-```
-
-```bash
-uv run pyright -p pyright.json
-```
-
-```bash
-uv run mypy
-```
-
-```bash
-uv run ty check
-```
-
-```bash
-uv run ruff check src tests
-```
-
-A tesztek futtatása:
-
-```bash
-uv run pytest
-```
-
-A GitHub Actions minden `master`-re történő pushnál és pull requestnél
-lefuttatja a basedpyrightot, a pyrightot, a mypyt, a ty-t, a ruffot és a
-pytestet (`.github/workflows/`).
-
-## Állapot
-
-Korai fejlesztési fázis. A főmenüben a **LOAD GAME** látható, de a mentés
-elkészültéig nem választható.
 
 ## Licenc
 

@@ -1,8 +1,10 @@
 {
   "start": 0,
+  "items": ["Kard"],
   "pages": {
     "0": {
       "text": "Egy versenyre nevezel, aminek a lényege, hogy át kell kelni a halállabirintuson. A labirintusban tárgyakat találhatsz és szörnyekkel kell harcolj.",
+      "image": "menu.png",
       "choices": [
         { "label": "Tovább", "goto": 1 }
       ]
@@ -18,6 +20,7 @@
     "270": {
       "text": "A doboz teteje könnyedén nyílik. Benne két aranypénzt találsz, és egy üzenetet, amely egy kis pergamenen neked szól. Előbb zsebre vágod az aranyakat, aztán elolvasod az üzenetet: - „Jól tetted. Legalább volt annyi eszed, hogy megállj és elfogadd az ajándékot. Most azt tanácsolom neked, hogy keress és használj különféle tárgyakat, ha sikerrel akarsz áthaladni Halállabirintusomon.” Azaláírás Szukumvit. Megjegyzed a tanácsot, apródarabokra téped a pergament, és tovább mész észak felé.",
       "image": "270_2.png",
+      "items": ["Aranypénz", "Aranypénz"],
       "choices": [
         { "label": "Tovább", "goto": 66 }
       ]
@@ -43,11 +46,12 @@
       "image": "56.png",
       "choices": [
         { "label": "Át szeretnél mászni rajta", "goto": 373 },
-        { "label": "Ketté akarod vágni a kardoddal", "goto": 215 }
+        { "label": "Ketté akarod vágni a kardoddal", "goto": 215, "action": "slash" }
       ]
     },
     "137": {
       "text": "Ahogy végigmész az alagúton, csodálkozva látod, hogy egy jókora vasharang csüng alá a boltozatról.",
+      "image": "137.png",
       "choices": [
         { "label": "Vissza a főmenübe", "goto": "menu" }
       ]
@@ -55,6 +59,7 @@
     "387": {
       "text": "Hallod, hogy elölről súlyos lépések közelednek. Egy széles, állatbőrökbe öltözött, kőbaltás, primitívlény lép elő. Ahogy meglát, morog, a földre köp, majd a kőbaltát felemelve közeledik, és mindennek kinéz, csak barátságosnak nem. Előhúzod kardodat, és felkészülsz, hogy megküzdj a Barlangi Emberrel.",
       "image": "387.png",
+      "enemy": { "name": "Barlangi Ember", "skill": 7, "stamina": 7 },
       "choices": [
         { "label": "Vissza a főmenübe", "goto": "menu" }
       ]

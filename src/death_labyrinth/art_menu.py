@@ -5,6 +5,7 @@ from typing import override
 import pygame
 lazy import moderngl
 
+from death_labyrinth.audio import Sound
 from death_labyrinth.constants import (
     MENU_FONT_SIZE,
     MENU_MARKER,
@@ -121,6 +122,8 @@ class ArtMenuScene(Scene, ABC):
         for _ in items:
             index = (index + step) % len(items)
             if items[index].enabled:
+                if index != self.selected:
+                    self.game.audio.play(Sound.MOVE)
                 self.selected = index
                 return
 
@@ -131,12 +134,16 @@ class ArtMenuScene(Scene, ABC):
         elif key in DOWN_KEYS:
             self.move(1)
         elif key in LEFT_KEYS:
+            self.game.audio.play(Sound.SELECT)
             self.adjust(-1)
         elif key in RIGHT_KEYS:
+            self.game.audio.play(Sound.SELECT)
             self.adjust(1)
         elif key in CONFIRM_KEYS:
+            self.game.audio.play(Sound.SELECT)
             self.activate()
         elif key in BACK_KEYS:
+            self.game.audio.play(Sound.BACK)
             self.back()
 
     @override
@@ -154,13 +161,15 @@ class ArtMenuScene(Scene, ABC):
     @override
     def mouse_move(self, x: float, y: float) -> None:
         index = self.item_at(x, y)
-        if index is not None:
+        if index is not None and index != self.selected:
+            self.game.audio.play(Sound.MOVE)
             self.selected = index
 
     @override
     def click(self, x: float, y: float) -> None:
         index = self.item_at(x, y)
         if index is not None:
+            self.game.audio.play(Sound.SELECT)
             self.selected = index
             self.activate()
 
@@ -215,8 +224,10 @@ class ArtMenuScene(Scene, ABC):
         aw, ah = self.art_size
         placement = fit((aw, ah), (0, 0, width, height))
         ox, oy, scale = placement
-        self.renderer.draw_texture(
-            self.art, (ox, oy, aw * scale, ah * scale),
+        self.renderer.draw_art(
+            self.art,
+            (ox, oy, aw * scale, ah * scale),
+            living=not self.game.settings.high_contrast,
         )
         self.draw_title(placement)
         self.hit_rects = [

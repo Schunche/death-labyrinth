@@ -32,6 +32,13 @@ class TextSpeed(Cycle):
     SLOW = "slow"
 
 
+class Volume(Cycle):
+    OFF = "off"
+    LOW = "low"
+    MEDIUM = "medium"
+    HIGH = "high"
+
+
 TEXT_SIZE_SCALES: dict[TextSize, float] = {
     TextSize.SMALL: 0.85,
     TextSize.MEDIUM: 1.0,
@@ -39,8 +46,14 @@ TEXT_SIZE_SCALES: dict[TextSize, float] = {
 }
 TEXT_SPEEDS: dict[TextSpeed, float] = {
     TextSpeed.INSTANT: 0.0,
-    TextSpeed.FAST: 120.0,
+    TextSpeed.FAST: 80.0,
     TextSpeed.SLOW: 40.0,
+}
+VOLUME_LEVELS: dict[Volume, float] = {
+    Volume.OFF: 0.0,
+    Volume.LOW: 0.3,
+    Volume.MEDIUM: 0.6,
+    Volume.HIGH: 1.0,
 }
 
 
@@ -52,6 +65,8 @@ class Settings:
     text_size: TextSize = TextSize.MEDIUM
     vsync: bool = True
     text_speed: TextSpeed = TextSpeed.INSTANT
+    music_volume: Volume = Volume.MEDIUM
+    sound_volume: Volume = Volume.MEDIUM
 
 
 def _member[E: StrEnum](kind: type[E], value: object, default: E) -> E:
@@ -87,6 +102,12 @@ def load_settings(path: Path = SETTINGS_PATH) -> Settings:
         text_speed=_member(
             TextSpeed, obj.get("text_speed"), defaults.text_speed,
         ),
+        music_volume=_member(
+            Volume, obj.get("music_volume"), defaults.music_volume,
+        ),
+        sound_volume=_member(
+            Volume, obj.get("sound_volume"), defaults.sound_volume,
+        ),
     )
 
 
@@ -98,6 +119,8 @@ def save_settings(settings: Settings, path: Path = SETTINGS_PATH) -> None:
         "text_size": settings.text_size.value,
         "vsync": settings.vsync,
         "text_speed": settings.text_speed.value,
+        "music_volume": settings.music_volume.value,
+        "sound_volume": settings.sound_volume.value,
     }
     path.parent.mkdir(parents=True, exist_ok=True)
     _ = path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")

@@ -37,4 +37,27 @@ CONFIRM_KEYS: frozenset[int] = frozenset(
 )
 BACK_KEYS: frozenset[int] = frozenset({glfw.KEY_ESCAPE})
 
+PRESS: int = glfw.PRESS
 PRESSED_ACTIONS: frozenset[int] = frozenset({glfw.PRESS, glfw.REPEAT})
+
+GAMEPAD_JOYSTICKS: range = range(glfw.JOYSTICK_1, glfw.JOYSTICK_LAST + 1)
+GAMEPAD_BUTTON_KEYS: dict[int, frozenset[int]] = {
+    glfw.KEY_UP: frozenset({glfw.GAMEPAD_BUTTON_DPAD_UP}),
+    glfw.KEY_DOWN: frozenset({glfw.GAMEPAD_BUTTON_DPAD_DOWN}),
+    glfw.KEY_LEFT: frozenset({glfw.GAMEPAD_BUTTON_DPAD_LEFT}),
+    glfw.KEY_RIGHT: frozenset({glfw.GAMEPAD_BUTTON_DPAD_RIGHT}),
+    glfw.KEY_ENTER: frozenset(
+        {glfw.GAMEPAD_BUTTON_A, glfw.GAMEPAD_BUTTON_START},
+    ),
+    glfw.KEY_ESCAPE: frozenset(
+        {glfw.GAMEPAD_BUTTON_B, glfw.GAMEPAD_BUTTON_BACK},
+    ),
+}
+GAMEPAD_STICK_KEYS: dict[int, tuple[int, float]] = {
+    glfw.KEY_UP: (glfw.GAMEPAD_AXIS_LEFT_Y, -1.0),
+    glfw.KEY_DOWN: (glfw.GAMEPAD_AXIS_LEFT_Y, 1.0),
+    glfw.KEY_LEFT: (glfw.GAMEPAD_AXIS_LEFT_X, -1.0),
+    glfw.KEY_RIGHT: (glfw.GAMEPAD_AXIS_LEFT_X, 1.0),
+}
+GAMEPAD_REPEAT_KEYS: frozenset[int] = frozenset(GAMEPAD_STICK_KEYS)
+GAMEPAD_SCROLL_AXIS: int = glfw.GAMEPAD_AXIS_RIGHT_Y

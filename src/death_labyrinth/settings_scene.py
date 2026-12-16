@@ -22,6 +22,8 @@ ROWS = (
     "TEXT SIZE",
     "VSYNC",
     "TEXT SPEED",
+    "MUSIC",
+    "SOUND",
 )
 BACK = "BACK"
 LAYOUT = MenuLayout(
@@ -49,6 +51,8 @@ def values(settings: Settings) -> tuple[str, ...]:
         settings.text_size.name,
         on_off(value=settings.vsync),
         settings.text_speed.name,
+        settings.music_volume.name,
+        settings.sound_volume.name,
     )
 
 
@@ -64,6 +68,12 @@ CHANGES: tuple[Callable[[Settings, int], Settings], ...] = (
     lambda settings, _: replace(settings, vsync=not settings.vsync),
     lambda settings, step: replace(
         settings, text_speed=settings.text_speed.step(step),
+    ),
+    lambda settings, step: replace(
+        settings, music_volume=settings.music_volume.step(step),
+    ),
+    lambda settings, step: replace(
+        settings, sound_volume=settings.sound_volume.step(step),
     ),
 )
 

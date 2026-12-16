@@ -7,6 +7,7 @@ from death_labyrinth.settings import (
     TextSize,
     TextSpeed,
     Theme,
+    Volume,
     load_settings,
     save_settings,
 )
@@ -48,6 +49,8 @@ def test_round_trip(tmp_path: Path) -> None:
         text_size=TextSize.LARGE,
         vsync=False,
         text_speed=TextSpeed.SLOW,
+        music_volume=Volume.OFF,
+        sound_volume=Volume.HIGH,
     )
     save_settings(settings, path)
     assert load_settings(path) == settings

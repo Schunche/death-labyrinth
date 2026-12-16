@@ -1,10 +1,12 @@
 import json
 from dataclasses import dataclass
+from enum import StrEnum
 from typing import cast
 lazy from pathlib import Path
 
 import pygame
 
+from death_labyrinth.character import Enemy
 from death_labyrinth.constants import STORY_MENU_TARGET
 from death_labyrinth.paths import IMAGE_DIR, STORY_PATH
 
@@ -15,36 +17,52 @@ class StoryError(ValueError):
     pass
 
 
+class ChoiceAction(StrEnum):
+    SLASH = "slash"
+
+
 @dataclass(frozen=True)
 class Choice:
     label: str
     target: int | None
+    action: ChoiceAction | None = None
 
 
 @dataclass(frozen=True)
 class Page:
     number: int
     text: str
-    image: pygame.Surface | None
+    image: pygame.Surface
     choices: tuple[Choice, ...]
+    enemy: Enemy | None
+    items: tuple[str, ...]
 
 
 @dataclass(frozen=True)
 class PageEntry:
     text: str
-    image: Path | None
+    image: Path
     choices: tuple[Choice, ...]
+    enemy: Enemy | None
+    items: tuple[str, ...]
 
 
 @dataclass(frozen=True)
 class Story:
     start: int
     pages: dict[int, PageEntry]
+    items: tuple[str, ...]
 
     def page(self, number: int) -> Page:
         entry = self.pages[number]
-        image = pygame.image.load(entry.image) if entry.image else None
-        return Page(number, entry.text, image, entry.choices)
+        return Page(
+            number,
+            entry.text,
+            pygame.image.load(entry.image),
+            entry.choices,
+            entry.enemy,
+            entry.items,
+        )
 
 
 def _mapping(value: object, where: str) -> dict[str, object]:
@@ -84,6 +102,32 @@ def _page_number(value: object, where: str) -> int:
     return value
 
 
+def _positive(value: object, where: str) -> int:
+    if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+        msg = f"{where}: expected a positive whole number"
+        raise StoryError(msg)
+    return value
+
+
+def _enemy(value: object, where: str) -> Enemy:
+    obj = _object(value, where, {"name", "skill", "stamina"})
+    return Enemy(
+        _string(obj["name"], f"{where}.name"),
+        _positive(obj["skill"], f"{where}.skill"),
+        _positive(obj["stamina"], f"{where}.stamina"),
+    )
+
+
+def _items(value: object, where: str) -> tuple[str, ...]:
+    if not isinstance(value, list):
+        msg = f"{where}: expected a list"
+        raise StoryError(msg)
+    items = cast("list[object]", value)
+    return tuple(
+        _string(item, f"{where}[{index}]") for index, item in enumerate(items)
+    )
+
+
 def _file(directory: Path, value: object, where: str) -> Path:
     path = directory / _string(value, where)
     if not path.is_file():
@@ -92,15 +136,28 @@ def _file(directory: Path, value: object, where: str) -> Path:
     return path
 
 
+def _action(value: object, where: str) -> ChoiceAction:
+    if not isinstance(value, str) or value not in ChoiceAction:
+        names = ", ".join(action.value for action in ChoiceAction)
+        msg = f"{where}: expected one of {names}"
+        raise StoryError(msg)
+    return ChoiceAction(value)
+
+
 def _choice(value: object, where: str) -> Choice:
-    obj = _object(value, where, {"label", "goto"})
+    obj = _object(value, where, {"label", "goto"}, frozenset({"action"}))
     goto = obj["goto"]
     target = (
         None
         if goto == STORY_MENU_TARGET
         else _page_number(goto, f"{where}.goto")
     )
-    return Choice(_string(obj["label"], f"{where}.label"), target)
+    action = obj.get("action")
+    return Choice(
+        _string(obj["label"], f"{where}.label"),
+        target,
+        None if action is None else _action(action, f"{where}.action"),
+    )
 
 
 def _choices(value: object, where: str) -> tuple[Choice, ...]:
@@ -115,12 +172,19 @@ def _choices(value: object, where: str) -> tuple[Choice, ...]:
 
 
 def _page(value: object, where: str) -> PageEntry:
-    obj = _object(value, where, {"text", "choices"}, frozenset({"image"}))
-    image = obj.get("image")
+    obj = _object(
+        value,
+        where,
+        {"text", "image", "choices"},
+        frozenset({"enemy", "items"}),
+    )
+    enemy = obj.get("enemy")
     return PageEntry(
         _string(obj["text"], f"{where}.text"),
-        None if image is None else _file(IMAGE_DIR, image, f"{where}.image"),
+        _file(IMAGE_DIR, obj["image"], f"{where}.image"),
         _choices(obj["choices"], f"{where}.choices"),
+        None if enemy is None else _enemy(enemy, f"{where}.enemy"),
+        _items(obj.get("items", []), f"{where}.items"),
     )
 
 
@@ -131,7 +195,7 @@ def load_story(path: Path = STORY_PATH) -> Story:
     except json.JSONDecodeError as error:
         msg = f"{where}: {error}"
         raise StoryError(msg) from error
-    root = _object(data, where, {"start", "pages"})
+    root = _object(data, where, {"start", "pages"}, frozenset({"items"}))
     pages_obj = _mapping(root["pages"], f"{where}.pages")
     pages: dict[int, PageEntry] = {}
     for key, value in pages_obj.items():
@@ -151,4 +215,4 @@ def load_story(path: Path = STORY_PATH) -> Story:
             source = f"pages.{number}" if number is not None else "start"
             msg = f"{where}.{source}: page {target} is not defined"
             raise StoryError(msg)
-    return Story(start, pages)
+    return Story(start, pages, _items(root.get("items", []), f"{where}.items"))

@@ -9,6 +9,7 @@ from death_labyrinth.constants import (
     MENU_TITLE_CAP_HEIGHT,
     MENU_TITLE_CENTER,
 )
+from death_labyrinth.save import has_save
 lazy from death_labyrinth.scene import SceneHost
 
 LAYOUT = MenuLayout(
@@ -21,32 +22,31 @@ LAYOUT = MenuLayout(
 )
 START = "START"
 LOAD_GAME = "LOAD GAME"
+NO_SAVE = "NO SAVED GAME"
 SETTINGS = "SETTINGS"
 QUIT = "QUIT"
-ITEMS = (
-    Item(START),
-    Item(LOAD_GAME, enabled=False),
-    Item(SETTINGS),
-    Item(QUIT),
-)
 
 
 @final
 class MenuScene(ArtMenuScene):
     def __init__(self, game: SceneHost) -> None:
+        self.saved = has_save()
         super().__init__(game, LAYOUT)
 
     @override
     def items(self) -> list[Item]:
-        return list(ITEMS)
+        load = Item(LOAD_GAME) if self.saved else Item(NO_SAVE, enabled=False)
+        return [Item(START), load, Item(SETTINGS), Item(QUIT)]
 
     @override
     def activate(self) -> None:
-        item = ITEMS[self.selected]
+        item = self.items()[self.selected]
         if not item.enabled:
             return
         if item.label == START:
             self.game.start_story()
+        elif item.label == LOAD_GAME:
+            self.game.continue_story()
         elif item.label == SETTINGS:
             self.game.open_settings()
         elif item.label == QUIT:
