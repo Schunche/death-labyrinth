@@ -101,7 +101,8 @@ class Gamepad:
 
     def _fire(self, key: int, *, held: bool, now: float) -> bool:
         if not held:
-            _ = self.due.pop(key, None)
+            if key in self.due:
+                del self.due[key]
             return False
         due = self.due.get(key)
         if due is None:

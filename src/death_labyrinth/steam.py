@@ -1,7 +1,10 @@
 import sys
 from enum import StrEnum
-from typing import final
-lazy from types import ModuleType
+from importlib import import_module
+from typing import Protocol, cast, final
+
+INIT_OK = 0
+STEAMWORKS = "steamworks"
 
 
 class Achievement(StrEnum):
@@ -15,28 +18,48 @@ class Achievement(StrEnum):
     LUCKY = "LUCKY"
 
 
-def load_steamworks() -> ModuleType | None:
+class UserStats(Protocol):
+    def GetAchievement(self, name: str, /) -> tuple[bool, bool]: ...  # ruff: ignore[non-lowercase-function-name]
+
+    def SetAchievement(self, name: str, /) -> bool: ...  # ruff: ignore[non-lowercase-function-name]
+
+    def StoreStats(self) -> bool: ...  # ruff: ignore[non-lowercase-function-name]
+
+
+class Steamworks(Protocol):
+    def SteamAPI_InitEx(self) -> tuple[int, str]: ...  # ruff: ignore[non-lowercase-function-name]
+
+    def SteamAPI_RunCallbacks(self) -> None: ...  # ruff: ignore[non-lowercase-function-name]
+
+    def SteamAPI_Shutdown(self) -> None: ...  # ruff: ignore[non-lowercase-function-name]
+
+    def SteamUserStats(self) -> UserStats | None: ...  # ruff: ignore[non-lowercase-function-name]
+
+
+def as_steamworks(module: object) -> Steamworks:
+    return cast("Steamworks", module)
+
+
+def load_steamworks() -> Steamworks | None:
     try:
-        import steamworks  # ruff: ignore[import-outside-top-level]
+        return as_steamworks(import_module(STEAMWORKS))
     except ImportError:
         return None
-    return steamworks
 
 
-def init_steamworks(module: ModuleType) -> bool:
+def init_steamworks(module: Steamworks) -> bool:
     try:
         result, error = module.SteamAPI_InitEx()
-        ok = module.ESteamAPIInitResult.k_ESteamAPIInitResult_OK
     except Exception as exc:  # ruff: ignore[catch-exception-or-base-exception]
-        _ = sys.stderr.write(f"Steam: {exc}\n")
+        print(f"Steam: {exc}", file=sys.stderr)  # ruff: ignore[print]
         return False
-    if result != ok:
-        _ = sys.stderr.write(f"Steam: {error}\n")
+    if int(result) != INIT_OK:
+        print(f"Steam: {error}", file=sys.stderr)  # ruff: ignore[print]
         return False
     return True
 
 
-def store_achievement(module: ModuleType, name: str) -> None:
+def store_achievement(module: Steamworks, name: str) -> None:
     stats = module.SteamUserStats()
     if stats is None:
         return
@@ -54,7 +77,7 @@ class Steam:
         module = load_steamworks()
         if module is not None and not init_steamworks(module):
             module = None
-        self.module: ModuleType | None = module
+        self.module: Steamworks | None = module
 
     @property
     def active(self) -> bool:

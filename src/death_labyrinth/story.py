@@ -150,16 +150,17 @@ def flicker_dice(roll: Roll, elapsed: float, salt: int) -> tuple[int, ...]:
 
 
 def outcome_text(fight: Fight, attack: Round) -> str:
-    numbers = {
-        "player": attack.player.total,
-        "enemy": attack.enemy.total,
-        "name": fight.enemy.name,
-    }
+    player, enemy = attack.player.total, attack.enemy.total
+    name = fight.enemy.name
     if attack.enemy_damage:
-        return FIGHT_HIT.format(damage=attack.enemy_damage, **numbers)
+        return FIGHT_HIT.format(
+            player=player, enemy=enemy, name=name, damage=attack.enemy_damage,
+        )
     if attack.player_damage:
-        return FIGHT_WOUNDED.format(damage=attack.player_damage, **numbers)
-    return FIGHT_TIE.format(**numbers)
+        return FIGHT_WOUNDED.format(
+            player=player, enemy=enemy, name=name, damage=attack.player_damage,
+        )
+    return FIGHT_TIE.format(player=player, enemy=enemy)
 
 
 def stat_text(
@@ -531,7 +532,8 @@ class StoryScene(Scene):
                 motion.lunge = pulse(progress) * FIGHT_LUNGE * 0.4
         settle = clamp((elapsed - ROLL_SPIN_TIME) / 0.8)
         if self.game.character.dead:
-            motion.tints.append((*DEAD_TINT[:3], DEAD_TINT[3] * settle))
+            red, green, blue, alpha = DEAD_TINT
+            motion.tints.append((red, green, blue, alpha * settle))
         elif fight.won:
             motion.tints.append((0.0, 0.0, 0.0, DEFEAT_TINT * settle))
 
@@ -959,7 +961,7 @@ class StoryScene(Scene):
         self.renderer.clip(None)
 
     @override
-    def draw(self, width: int, height: int) -> None:
+    def draw(self, width: int, height: int) -> None:  # ruff: ignore[too-many-locals]
         palette = self.palette
         self.renderer.clear(palette.background)
 
@@ -989,8 +991,9 @@ class StoryScene(Scene):
         age = time.monotonic() - self.page_started
         fade = 1 - clamp(age / PAGE_FADE_TIME)
         if fade > 0:
+            red, green, blue, _ = palette.background
             self.renderer.draw_rect(
-                (*palette.background[:3], fade), (0, 0, width, height),
+                (red, green, blue, fade), (0, 0, width, height),
             )
         self._release_unused()
 

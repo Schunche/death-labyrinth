@@ -313,7 +313,10 @@ class Renderer:
         texture.use(0)
         self._uniform(program, "u_texture").value = 0
         self._uniform(program, "u_rect").value = rect
-        self._uniform(program, "u_size").value = texture.size
+        self._uniform(program, "u_size").value = (
+            texture.width,
+            texture.height,
+        )
         self._uniform(program, "u_time").value = self.time
         self._uniform(program, "u_seed").value = seed
         self.art_vao.render(moderngl.TRIANGLE_STRIP)

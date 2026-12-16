@@ -31,7 +31,7 @@ def slash_surface() -> pygame.Surface:
             x = t * width
             arc = math.sin(t * math.pi) * height * 0.12
             y = height * (0.9 - 0.75 * t) - arc
-            body = math.sin(t * math.pi) ** 0.7
+            body = math.pow(math.sin(t * math.pi), 0.7)
             radius = max(body * 7 * grow, 1)
             alpha = round(255 * body * (0.35 if layer == 0 else 1.0))
             _ = pygame.draw.circle(surface, (*color, alpha), (x, y), radius)

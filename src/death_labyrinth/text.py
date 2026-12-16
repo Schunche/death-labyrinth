@@ -53,7 +53,7 @@ class TextRenderer:
         stack: list[RGB] = []
         position = 0
         for match in _TAG.finditer(text):
-            name = match.group(1)
+            name = str(match.group(1))
             if name == "/" and not stack:
                 continue
             if name != "/" and name not in lookup:
