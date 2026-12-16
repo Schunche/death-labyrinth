@@ -19,6 +19,12 @@ amelyek más oldalakra vezetnek. A megjelenítés OpenGL-lel történik a
 uv run death-labyrinth
 ```
 
+vagy
+
+```bash
+uv run python -m death_labyrinth
+```
+
 Az első futtatáskor az uv létrehozza a virtuális környezetet és telepíti a
 függőségeket.
 
@@ -97,7 +103,8 @@ assets/
   media/images/     menükép és oldalillusztrációk
   story.json        a történet
 src/death_labyrinth/
-  __init__.py       belépési pont (death-labyrinth parancs)
+  __main__.py       belépési pont (death-labyrinth parancs,
+                    python -m death_labyrinth)
   game.py           játékciklus, bemenetkezelés, jelenetváltás
   window.py         GLFW ablak és bemeneti visszahívások
   renderer.py       OpenGL textúrázott négyszög-renderelő

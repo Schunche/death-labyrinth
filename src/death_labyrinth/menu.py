@@ -23,7 +23,6 @@ START = "START"
 LOAD_GAME = "LOAD GAME"
 SETTINGS = "SETTINGS"
 QUIT = "QUIT"
-# TODO: enable LOAD GAME once saving exists
 ITEMS = (
     Item(START),
     Item(LOAD_GAME, enabled=False),

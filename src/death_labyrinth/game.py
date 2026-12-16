@@ -1,26 +1,23 @@
-import os
 from typing import final
 
-_ = os.environ.setdefault("PYGAME_HIDE_SUPPORT_PROMPT", "1")
-
-from death_labyrinth.constants import (  # ruff: ignore[module-import-not-at-top-of-file]
+from death_labyrinth.constants import (
     WINDOW_HEIGHT,
     WINDOW_TITLE,
     WINDOW_WIDTH,
 )
-from death_labyrinth.menu import MenuScene  # ruff: ignore[module-import-not-at-top-of-file]
-from death_labyrinth.renderer import Renderer  # ruff: ignore[module-import-not-at-top-of-file]
-from death_labyrinth.settings import (  # ruff: ignore[module-import-not-at-top-of-file]
+from death_labyrinth.menu import MenuScene
+from death_labyrinth.renderer import Renderer
+from death_labyrinth.settings import (
     Settings,
     load_settings,
     save_settings,
 )
-from death_labyrinth.settings_scene import SettingsScene  # ruff: ignore[module-import-not-at-top-of-file]
-from death_labyrinth.story import StoryScene  # ruff: ignore[module-import-not-at-top-of-file]
-from death_labyrinth.text import TextRenderer  # ruff: ignore[module-import-not-at-top-of-file]
-from death_labyrinth.vendor.glfw import PRESSED_ACTIONS  # ruff: ignore[module-import-not-at-top-of-file]
-from death_labyrinth.window import Window  # ruff: ignore[module-import-not-at-top-of-file]
-lazy from death_labyrinth.scene import Scene  # ruff: ignore[module-import-not-at-top-of-file]
+from death_labyrinth.settings_scene import SettingsScene
+from death_labyrinth.story import StoryScene
+from death_labyrinth.text import TextRenderer
+from death_labyrinth.vendor.glfw import PRESSED_ACTIONS
+from death_labyrinth.window import Window
+lazy from death_labyrinth.scene import Scene
 
 
 @final
@@ -90,7 +87,3 @@ class Game:
                 self.window.swap()
         finally:
             self.window.destroy()
-
-
-def run() -> None:
-    Game().run()
