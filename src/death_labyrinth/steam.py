@@ -78,8 +78,7 @@ def load_steamworks() -> Steamworks | None:
 
 
 def init_steamworks(module: Steamworks) -> bool:
-    if os.environ.get(APP_ID_KEY, "0") == "0":
-        os.environ[APP_ID_KEY] = str(APP_ID)
+    os.environ[APP_ID_KEY] = str(APP_ID)
     try:
         result, error = module.SteamAPI_InitEx()
     except Exception as exc:  # ruff: ignore[catch-exception-or-base-exception]
