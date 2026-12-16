@@ -1,4 +1,5 @@
 import time
+from bisect import bisect_right
 from typing import final, override
 
 lazy import moderngl
@@ -14,6 +15,7 @@ from death_labyrinth.layout import fit
 from death_labyrinth.page import Choice, Page, Story, load_story
 from death_labyrinth.scene import Scene, SceneHost
 from death_labyrinth.settings import TEXT_SIZE_SCALES, TEXT_SPEEDS
+from death_labyrinth.text import TextRenderer
 from death_labyrinth.themes import story_palette
 from death_labyrinth.vendor.glfw import (
     BACK_KEYS,
@@ -25,7 +27,7 @@ from death_labyrinth.vendor.glfw import (
 lazy from death_labyrinth.layout import Rect
 lazy from death_labyrinth.themes import StoryPalette
 
-TextureKey = tuple[str, int, int, RGB]
+TextureKey = tuple[str, int, int, RGB, int | None]
 
 
 @final
@@ -48,6 +50,7 @@ class StoryScene(Scene):
         )
         self.selected = 0
         self.page_started = time.monotonic()
+        self.reveal_times = TextRenderer.reveal_times(self.page.text)
         self.revealed = self.speed <= 0
         self.image_texture: moderngl.Texture | None = self._image_for(
             self.page,
@@ -61,15 +64,15 @@ class StoryScene(Scene):
     def speed(self) -> float:
         return TEXT_SPEEDS[self.game.settings.text_speed]
 
-    def _visible_text(self) -> str:
-        text = self.page.text
-        if not self.revealed:
-            count = int((time.monotonic() - self.page_started) * self.speed)
-            if count < len(text):
-                prefix = text[:count]
-                return prefix[: max(prefix.rfind(" "), prefix.rfind("\n"), 0)]
-            self.revealed = True
-        return text
+    def _visible_count(self) -> int | None:
+        if self.revealed:
+            return None
+        units = (time.monotonic() - self.page_started) * self.speed
+        count = bisect_right(self.reveal_times, units)
+        if count < len(self.reveal_times):
+            return count
+        self.revealed = True
+        return None
 
     def _image_for(self, page: Page) -> moderngl.Texture | None:
         if page.image is None:
@@ -84,6 +87,7 @@ class StoryScene(Scene):
         self.selected = 0
         self.scroll_offset = 0.0
         self.page_started = time.monotonic()
+        self.reveal_times = TextRenderer.reveal_times(self.page.text)
         self.revealed = self.speed <= 0
 
     def choose(self, choice: Choice) -> None:
@@ -146,14 +150,19 @@ class StoryScene(Scene):
             self.choose(self.page.choices[index])
 
     def texture(
-        self, text: str, width: int, size: int, color: RGB,
+        self,
+        text: str,
+        width: int,
+        size: int,
+        color: RGB,
+        visible: int | None = None,
     ) -> moderngl.Texture:
-        key = (text, width, size, color)
+        key = (text, width, size, color, visible)
         self.used.add(key)
         texture = self.textures.get(key)
         if texture is None:
             texture = self.renderer.texture_from_surface(
-                self.text.render_block(text, width, size, color),
+                self.text.render_block(text, width, size, color, visible),
             )
             self.textures[key] = texture
         return texture
@@ -191,7 +200,9 @@ class StoryScene(Scene):
         self.line_height = self.text.font(size).get_linesize()
         marker = self.texture(STORY_MARKER, w, size, self.palette.selected)
         indent = self.text.font(size).size(STORY_MARKER + " ")[0]
-        body = self.texture(self._visible_text(), w, size, self.palette.text)
+        body = self.texture(
+            self.page.text, w, size, self.palette.text, self._visible_count(),
+        )
         choices = self._choice_textures(max(w - indent, 1), size)
 
         offsets: list[int] = []

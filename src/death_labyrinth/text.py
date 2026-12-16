@@ -3,6 +3,11 @@ lazy from pathlib import Path
 
 import pygame
 
+from death_labyrinth.constants import (
+    STORY_SPACE_PAUSE,
+    STORY_STOP_PAUSE,
+    STORY_STOPS,
+)
 from death_labyrinth.paths import FONT_PATH, PIXEL_FONT_PATH
 lazy from death_labyrinth.constants import RGB
 
@@ -12,7 +17,9 @@ class TextRenderer:
     def __init__(self) -> None:
         pygame.font.init()
         self._fonts: dict[tuple[Path, int], pygame.font.Font] = {}
-        self._cache: dict[tuple[str, int, int, RGB], pygame.Surface] = {}
+        self._cache: dict[
+            tuple[str, int, int, RGB, int | None], pygame.Surface,
+        ] = {}
 
     def font(self, size: int, path: Path = FONT_PATH) -> pygame.font.Font:
         key = (path, size)
@@ -30,28 +37,75 @@ class TextRenderer:
                 blocks.append([])
         return [" ".join(" ".join(block).split()) for block in blocks if block]
 
+    @staticmethod
+    def reveal_times(text: str) -> list[float]:
+        times: list[float] = []
+        elapsed = 0.0
+        for char in "".join(TextRenderer.paragraphs(text)):
+            times.append(elapsed)
+            if char in STORY_STOPS:
+                elapsed += STORY_STOP_PAUSE
+            elif char == " ":
+                elapsed += STORY_SPACE_PAUSE
+            else:
+                elapsed += 1.0
+        return times
+
+    @staticmethod
+    def wrap(
+        paragraph: str, font: pygame.font.Font, width: int,
+    ) -> list[tuple[int, str]]:
+        lines: list[tuple[int, str]] = []
+        start = 0
+        line = ""
+        index = 0
+        for word in paragraph.split(" "):
+            candidate = f"{line} {word}" if line else word
+            if line and font.size(candidate)[0] > width:
+                lines.append((start, line))
+                start = index
+                line = word
+            else:
+                line = candidate
+            index += len(word) + 1
+        lines.append((start, line))
+        return lines
+
     def render_block(
-        self, text: str, width: int, size: int, color: RGB,
+        self,
+        text: str,
+        width: int,
+        size: int,
+        color: RGB,
+        visible: int | None = None,
     ) -> pygame.Surface:
-        key = (text, width, size, color)
+        key = (text, width, size, color, visible)
         cached = self._cache.get(key)
         if cached is not None:
             return cached
 
         font = self.font(size)
-        spacing = font.get_linesize() // 2
-        rendered = [
-            font.render(p, antialias=True, color=color, wraplength=width)
-            for p in self.paragraphs(text)
+        line_height = font.get_linesize()
+        spacing = line_height // 2
+        paragraphs = [
+            (p, self.wrap(p, font, width)) for p in self.paragraphs(text)
         ]
-        height = sum(s.get_height() for s in rendered) + spacing * max(
-            len(rendered) - 1, 0,
-        )
+        lines = sum(len(wrapped) for _, wrapped in paragraphs)
+        height = lines * line_height + spacing * max(len(paragraphs) - 1, 0)
         surface = pygame.Surface((width, max(height, 1)), pygame.SRCALPHA)
         y = 0
-        for part in rendered:
-            _ = surface.blit(part, (0, y))
-            y += part.get_height() + spacing
+        offset = 0
+        for paragraph, wrapped in paragraphs:
+            for start, line in wrapped:
+                shown = line
+                if visible is not None:
+                    shown = line[: max(visible - offset - start, 0)]
+                if shown:
+                    rendered = font.render(shown, antialias=True, color=color)
+                    _ = surface.blit(rendered, (0, y))
+                y += line_height
+            y += spacing
+            offset += len(paragraph)
 
         self._cache.clear()
         self._cache[key] = surface
